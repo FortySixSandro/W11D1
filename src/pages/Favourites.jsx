@@ -1,7 +1,7 @@
 import { ListGroup, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-import { removeFromFavourites } from '../redux/actions'
+import { removeFromFavouritesAction } from '../redux/actions'
 
 // Pagina separata con la lista dei preferiti, letta direttamente dallo store
 const Favourites = () => {
@@ -25,7 +25,7 @@ const Favourites = () => {
               <Button
                 variant="outline-danger"
                 size="sm"
-                onClick={() => dispatch(removeFromFavourites(company))}
+                onClick={() => dispatch(removeFromFavouritesAction(company))}
               >
                 Rimuovi
               </Button>

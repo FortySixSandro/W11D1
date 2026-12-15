@@ -1,34 +1,24 @@
 import { useState } from 'react'
 import { Form, Spinner, Alert } from 'react-bootstrap'
+import { useSelector, useDispatch } from 'react-redux'
+import { getJobsAction } from '../redux/actions'
 import Job from '../components/Job'
 
-const baseEndpoint = 'https://strive-benchmark.herokuapp.com/api/jobs?search='
-
 // Pagina principale: barra di ricerca + risultati.
-// I risultati sono "locali" (servono solo qui), quindi restano in useState:
-// in Redux mettiamo solo quello che serve a più pagine (i preferiti).
+// I risultati ora stanno in Redux (state.jobs): la fetch la fa
+// l'action creator asincrono getJobsAction, qui ci limitiamo a leggere.
 const MainSearch = () => {
-  const [query, setQuery] = useState('')
-  const [jobs, setJobs] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const { query: lastQuery, content: jobs, isLoading, error } = useSelector((state) => state.jobs)
+  const dispatch = useDispatch()
 
-  const handleSubmit = async (e) => {
+  // Il testo dell'input resta locale (serve solo qui),
+  // ma parte dall'ultima ricerca fatta, così tornando indietro la ritroviamo
+  const [query, setQuery] = useState(lastQuery)
+
+  const handleSubmit = (e) => {
     e.preventDefault()
     if (!query.trim()) return
-
-    setLoading(true)
-    setError('')
-    try {
-      const response = await fetch(baseEndpoint + encodeURIComponent(query) + '&limit=20')
-      if (!response.ok) throw new Error('Errore nella ricerca')
-      const { data } = await response.json()
-      setJobs(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
+    dispatch(getJobsAction(query.trim()))
   }
 
   return (
@@ -43,12 +33,13 @@ const MainSearch = () => {
         />
       </Form>
 
-      {loading && <Spinner animation="border" className="mt-4" />}
+      {isLoading && <Spinner animation="border" className="mt-4" />}
       {error && <Alert variant="danger" className="mt-3">{error}</Alert>}
+      {!isLoading && !error && lastQuery && jobs.length === 0 && (
+        <p className="text-muted mt-3">Nessuna offerta trovata per "{lastQuery}".</p>
+      )}
 
-      {jobs.map((jobData) => (
-        <Job key={jobData._id} data={jobData} />
-      ))}
+      {!isLoading && jobs.map((jobData) => <Job key={jobData._id} data={jobData} />)}
     </>
   )
 }

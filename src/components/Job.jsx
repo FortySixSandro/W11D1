@@ -1,7 +1,7 @@
 import { Row, Col } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-import { addToFavourites, removeFromFavourites } from '../redux/actions'
+import { addToFavouritesAction, removeFromFavouritesAction } from '../redux/actions'
 
 // Una singola riga della lista: stellina, azienda, titolo dell'offerta
 const Job = ({ data }) => {
@@ -14,9 +14,9 @@ const Job = ({ data }) => {
 
   const toggleFavourite = () => {
     if (isFavourite) {
-      dispatch(removeFromFavourites(data.company_name))
+      dispatch(removeFromFavouritesAction(data.company_name))
     } else {
-      dispatch(addToFavourites(data.company_name))
+      dispatch(addToFavouritesAction(data.company_name))
     }
   }
 
